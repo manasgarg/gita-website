@@ -1,0 +1,285 @@
+{
+  "chapters": [
+    {
+      "number": 1,
+      "title": "Arjuna Vishada Yoga",
+      "verse_count": 47
+    },
+    {
+      "number": 2,
+      "title": "Sankhya Yoga",
+      "verse_count": 72
+    },
+    {
+      "number": 3,
+      "title": "Karma Yoga",
+      "verse_count": 43
+    },
+    {
+      "number": 4,
+      "title": "Jnana Karma Sannyasa Yoga",
+      "verse_count": 42
+    },
+    {
+      "number": 5,
+      "title": "Karma Sannyasa Yoga",
+      "verse_count": 29
+    },
+    {
+      "number": 6,
+      "title": "Dhyana Yoga",
+      "verse_count": 47
+    },
+    {
+      "number": 7,
+      "title": "Jnana Vijnana Yoga",
+      "verse_count": 30
+    },
+    {
+      "number": 8,
+      "title": "Akshara Brahma Yoga",
+      "verse_count": 28
+    },
+    {
+      "number": 9,
+      "title": "Raja Vidya Raja Guhya Yoga",
+      "verse_count": 34
+    },
+    {
+      "number": 10,
+      "title": "Vibhuti Yoga",
+      "verse_count": 42
+    },
+    {
+      "number": 11,
+      "title": "Vishvarupa Darshana Yoga",
+      "verse_count": 55
+    },
+    {
+      "number": 12,
+      "title": "Bhakti Yoga",
+      "verse_count": 20
+    },
+    {
+      "number": 13,
+      "title": "Kshetra Kshetrajna Vibhaga Yoga",
+      "verse_count": 35
+    },
+    {
+      "number": 14,
+      "title": "Gunatraya Vibhaga Yoga",
+      "verse_count": 27
+    },
+    {
+      "number": 15,
+      "title": "Purushottama Yoga",
+      "verse_count": 20
+    },
+    {
+      "number": 16,
+      "title": "Daivasura Sampad Vibhaga Yoga",
+      "verse_count": 24
+    },
+    {
+      "number": 17,
+      "title": "Shraddhatraya Vibhaga Yoga",
+      "verse_count": 28
+    },
+    {
+      "number": 18,
+      "title": "Moksha Sannyasa Yoga",
+      "verse_count": 78
+    }
+  ],
+  "fields": [
+    {
+      "key": "mool_shloka",
+      "label": "Sanskrit (Mool Shloka)",
+      "lang": "sa",
+      "type": "verse",
+      "order": 0
+    },
+    {
+      "key": "hindi_translation_ramsukhdas",
+      "label": "Hindi: Swami Ramsukhdas",
+      "lang": "hi",
+      "type": "translation",
+      "order": 10
+    },
+    {
+      "key": "hindi_translation_tejomayananda",
+      "label": "Hindi: Swami Tejomayananda",
+      "lang": "hi",
+      "type": "translation",
+      "order": 11
+    },
+    {
+      "key": "hindi_translation_shankaracharya_goenka",
+      "label": "Hindi: Shankara via Goenka",
+      "lang": "hi",
+      "type": "translation",
+      "order": 12
+    },
+    {
+      "key": "english_translation_sivananda",
+      "label": "English: Swami Sivananda",
+      "lang": "en",
+      "type": "translation",
+      "order": 20
+    },
+    {
+      "key": "english_translation_purohit",
+      "label": "English: Purohit Swami",
+      "lang": "en",
+      "type": "translation",
+      "order": 21
+    },
+    {
+      "key": "english_translation_gambirananda",
+      "label": "English: Swami Gambirananda",
+      "lang": "en",
+      "type": "translation",
+      "order": 22
+    },
+    {
+      "key": "english_translation_sankaranarayan",
+      "label": "English: Dr. S. Sankaranarayan",
+      "lang": "en",
+      "type": "translation",
+      "order": 23
+    },
+    {
+      "key": "english_translation_adidevananda",
+      "label": "English: Swami Adidevananda",
+      "lang": "en",
+      "type": "translation",
+      "order": 24
+    },
+    {
+      "key": "english_translation_shankara_gambirananda",
+      "label": "English: Shankara via Gambirananda",
+      "lang": "en",
+      "type": "translation",
+      "order": 25
+    },
+    {
+      "key": "english_translation_abhinavgupta_sankaranarayan",
+      "label": "English: Abhinavgupta via Sankaranarayan",
+      "lang": "en",
+      "type": "translation",
+      "order": 26
+    },
+    {
+      "key": "english_translation_ramanujacharya_adidevananda",
+      "label": "English: Ramanuja via Adidevananda",
+      "lang": "en",
+      "type": "translation",
+      "order": 27
+    },
+    {
+      "key": "hindi_commentary_ramsukhdas",
+      "label": "Hindi Comm: Swami Ramsukhdas",
+      "lang": "hi",
+      "type": "commentary",
+      "order": 30
+    },
+    {
+      "key": "hindi_commentary_chinmayananda",
+      "label": "Hindi Comm: Swami Chinmayananda",
+      "lang": "hi",
+      "type": "commentary",
+      "order": 31
+    },
+    {
+      "key": "sanskrit_commentary_shankaracharya",
+      "label": "Sanskrit Comm: Shankaracharya",
+      "lang": "sa",
+      "type": "commentary",
+      "order": 40
+    },
+    {
+      "key": "sanskrit_commentary_ramanujacharya",
+      "label": "Sanskrit Comm: Ramanujacharya",
+      "lang": "sa",
+      "type": "commentary",
+      "order": 41
+    },
+    {
+      "key": "sanskrit_commentary_madhvacharya",
+      "label": "Sanskrit Comm: Madhvacharya",
+      "lang": "sa",
+      "type": "commentary",
+      "order": 42
+    },
+    {
+      "key": "sanskrit_commentary_vallabhacharya",
+      "label": "Sanskrit Comm: Vallabhacharya",
+      "lang": "sa",
+      "type": "commentary",
+      "order": 43
+    },
+    {
+      "key": "sanskrit_commentary_madhusudan_saraswati",
+      "label": "Sanskrit Comm: Madhusudan Saraswati",
+      "lang": "sa",
+      "type": "commentary",
+      "order": 44
+    },
+    {
+      "key": "sanskrit_commentary_sridhara_swami",
+      "label": "Sanskrit Comm: Sridhara Swami",
+      "lang": "sa",
+      "type": "commentary",
+      "order": 45
+    },
+    {
+      "key": "sanskrit_commentary_abhinavgupta",
+      "label": "Sanskrit Comm: Abhinavgupta",
+      "lang": "sa",
+      "type": "commentary",
+      "order": 46
+    },
+    {
+      "key": "sanskrit_commentary_anandgiri",
+      "label": "Sanskrit Comm: Anandgiri",
+      "lang": "sa",
+      "type": "commentary",
+      "order": 47
+    },
+    {
+      "key": "sanskrit_commentary_jayatirtha",
+      "label": "Sanskrit Comm: Jayatirtha",
+      "lang": "sa",
+      "type": "commentary",
+      "order": 48
+    },
+    {
+      "key": "sanskrit_commentary_vedantadeshikacharya_venkatanatha",
+      "label": "Sanskrit Comm: Vedantadeshikacharya",
+      "lang": "sa",
+      "type": "commentary",
+      "order": 49
+    },
+    {
+      "key": "sanskrit_commentary_purushottamji",
+      "label": "Sanskrit Comm: Purushottamji",
+      "lang": "sa",
+      "type": "commentary",
+      "order": 50
+    },
+    {
+      "key": "sanskrit_commentary_neelkanth",
+      "label": "Sanskrit Comm: Neelkanth",
+      "lang": "sa",
+      "type": "commentary",
+      "order": 51
+    },
+    {
+      "key": "sanskrit_commentary_dhanpati",
+      "label": "Sanskrit Comm: Dhanpati",
+      "lang": "sa",
+      "type": "commentary",
+      "order": 52
+    }
+  ]
+}

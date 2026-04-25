@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a1816">
+<title>Bhagavad Gita</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <button id="open-settings" class="icon-btn" aria-label="Settings" title="Settings">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
+  </button>
+  <div class="title">श्रीमद्भगवद्गीता</div>
+  <button id="open-toc" class="icon-btn" aria-label="Chapters" title="Chapters">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+  </button>
+</header>
+
+<nav class="navbar">
+  <button id="prev-verse" class="nav-btn" aria-label="Previous verse">&larr;</button>
+  <div class="verse-locator">
+    <select id="chapter-select" aria-label="Chapter"></select>
+    <select id="verse-select" aria-label="Verse"></select>
+  </div>
+  <button id="next-verse" class="nav-btn" aria-label="Next verse">&rarr;</button>
+</nav>
+
+<main id="content" class="content"></main>
+
+<footer class="footer">
+  <button id="prev-verse-2" class="nav-btn wide">&larr; Previous</button>
+  <button id="next-verse-2" class="nav-btn wide">Next &rarr;</button>
+</footer>
+
+<aside id="settings-panel" class="drawer drawer-left" aria-hidden="true">
+  <div class="drawer-header">
+    <h2>Display Settings</h2>
+    <button class="icon-btn close-drawer" data-drawer="settings-panel" aria-label="Close">&times;</button>
+  </div>
+  <div class="drawer-body">
+    <section class="setting-group">
+      <h3>Reading</h3>
+      <label class="row">
+        <span>Font size</span>
+        <input type="range" id="font-size" min="14" max="26" step="1" value="18">
+        <span id="font-size-val" class="value">18</span>
+      </label>
+      <label class="row toggle">
+        <span>Show Sanskrit verse</span>
+        <input type="checkbox" id="show-sanskrit" checked>
+      </label>
+      <label class="row toggle">
+        <span>Show field labels</span>
+        <input type="checkbox" id="show-labels" checked>
+      </label>
+    </section>
+
+    <section class="setting-group">
+      <h3>Translations</h3>
+      <div class="quick-actions">
+        <button class="ghost-btn" data-action="all" data-type="translation">All</button>
+        <button class="ghost-btn" data-action="none" data-type="translation">None</button>
+      </div>
+      <div id="translations-list" class="checkbox-list"></div>
+    </section>
+
+    <section class="setting-group">
+      <h3>Commentaries</h3>
+      <div class="quick-actions">
+        <button class="ghost-btn" data-action="all" data-type="commentary">All</button>
+        <button class="ghost-btn" data-action="none" data-type="commentary">None</button>
+      </div>
+      <div id="commentaries-list" class="checkbox-list"></div>
+    </section>
+  </div>
+</aside>
+
+<aside id="toc-panel" class="drawer drawer-right" aria-hidden="true">
+  <div class="drawer-header">
+    <h2>Chapters</h2>
+    <button class="icon-btn close-drawer" data-drawer="toc-panel" aria-label="Close">&times;</button>
+  </div>
+  <div class="drawer-body">
+    <ol id="toc-list" class="toc-list"></ol>
+  </div>
+</aside>
+
+<div id="backdrop" class="backdrop" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
