@@ -96,6 +96,7 @@ _RAW_PREFIXES = [
     "English Translation By Purohit Swami",
     "English Translation By Swami Sivananda",
     "English Translation By Swami Gambirananda",
+    "English Translation By By Dr. S. Sankaranarayan",
     "English Translation By Dr. S. Sankaranarayan",
     "English Translation By Swami Adidevananda",
 ]
@@ -123,6 +124,8 @@ def strip_label_prefix(text: str, label: str) -> str:
     m = VERSE_NUM_RE.match(text)
     if m:
         text = text[m.end():].lstrip()
+    # Remove a known demo artifact present in two source fields for verse 1.1.
+    text = re.sub(r"\s+test by demo\s*$", "", text, flags=re.IGNORECASE)
     return text
 
 
