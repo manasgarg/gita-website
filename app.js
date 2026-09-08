@@ -1,6 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'gita-prefs-v1';
+const READING_STORAGE_KEY = 'gita-reading-v1';
 const DEFAULT_TRANSLATIONS = ['english_translation_sivananda'];
 const DEFAULT_COMMENTARIES = [];
 const DEFAULT_PREFS = {
@@ -16,7 +17,9 @@ const state = {
   manifest: null,
   fieldsByKey: {},
   chapterCache: {},
+  renderToken: 0,
   prefs: loadPrefs(),
+  reading: loadReadingState(),
 };
 
 function loadPrefs() {
@@ -34,6 +37,61 @@ function savePrefs() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state.prefs));
   } catch (e) {}
+}
+
+function verseKey(chapter, verse) {
+  return `${chapter}.${verse}`;
+}
+
+function parseVerseKey(key) {
+  const match = String(key).match(/^(\d+)\.(\d+)$/);
+  if (!match) return null;
+  return { chapter: parseInt(match[1], 10), verse: parseInt(match[2], 10) };
+}
+
+function loadReadingState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(READING_STORAGE_KEY) || '{}');
+    const bookmarks = Array.isArray(saved.bookmarks)
+      ? [...new Set(saved.bookmarks.filter(key => parseVerseKey(key)))]
+      : [];
+    const lastRead = parseVerseKey(saved.last_read);
+    return { bookmarks, last_read: lastRead ? verseKey(lastRead.chapter, lastRead.verse) : null };
+  } catch (e) {
+    return { bookmarks: [], last_read: null };
+  }
+}
+
+function saveReadingState() {
+  try {
+    localStorage.setItem(READING_STORAGE_KEY, JSON.stringify(state.reading));
+  } catch (e) {}
+}
+
+function isValidVerse(chapter, verse) {
+  const chapterMeta = state.manifest.chapters.find(ch => ch.number === chapter);
+  return Boolean(chapterMeta && verse >= 1 && verse <= chapterMeta.verse_count);
+}
+
+function markLastRead(chapter, verse) {
+  const key = verseKey(chapter, verse);
+  if (state.reading.last_read === key) return;
+  state.reading.last_read = key;
+  saveReadingState();
+}
+
+function isBookmarked(chapter, verse) {
+  return state.reading.bookmarks.includes(verseKey(chapter, verse));
+}
+
+function toggleBookmark(chapter, verse) {
+  const key = verseKey(chapter, verse);
+  const index = state.reading.bookmarks.indexOf(key);
+  if (index === -1) state.reading.bookmarks.unshift(key);
+  else state.reading.bookmarks.splice(index, 1);
+  saveReadingState();
+  buildBookmarks();
+  updateBookmarkButton();
 }
 
 function $(sel, root = document) { return root.querySelector(sel); }
@@ -131,7 +189,93 @@ function buildToc() {
   });
 }
 
+function bookmarkLabel(chapter, verse) {
+  const chapterMeta = state.manifest.chapters.find(ch => ch.number === chapter);
+  return {
+    reference: `Verse ${chapter}.${verse}`,
+    chapter: chapterMeta ? chapterMeta.title : `Chapter ${chapter}`,
+  };
+}
+
+function goToSavedVerse(chapter, verse) {
+  goTo(chapter, verse);
+  closeDrawer('bookmarks-panel');
+}
+
+function buildBookmarks() {
+  if (!state.manifest) return;
+
+  const count = $('#bookmark-count');
+  count.textContent = state.reading.bookmarks.length;
+  count.hidden = state.reading.bookmarks.length === 0;
+
+  const lastReadButton = $('#last-read-link');
+  const lastRead = parseVerseKey(state.reading.last_read);
+  if (lastRead && isValidVerse(lastRead.chapter, lastRead.verse)) {
+    const label = bookmarkLabel(lastRead.chapter, lastRead.verse);
+    lastReadButton.disabled = false;
+    lastReadButton.replaceChildren();
+    const reference = document.createElement('strong');
+    reference.textContent = `Continue · ${label.reference}`;
+    const chapter = document.createElement('span');
+    chapter.textContent = label.chapter;
+    lastReadButton.append(reference, chapter);
+    lastReadButton.onclick = () => goToSavedVerse(lastRead.chapter, lastRead.verse);
+  } else {
+    lastReadButton.disabled = true;
+    lastReadButton.textContent = 'Start reading to save your place';
+    lastReadButton.onclick = null;
+  }
+
+  const list = $('#bookmarks-list');
+  list.innerHTML = '';
+  const validBookmarks = state.reading.bookmarks
+    .map(key => ({ key, location: parseVerseKey(key) }))
+    .filter(item => item.location && isValidVerse(item.location.chapter, item.location.verse));
+
+  if (!validBookmarks.length) {
+    const empty = document.createElement('p');
+    empty.className = 'bookmark-empty';
+    empty.textContent = 'Bookmark a verse to keep it here.';
+    list.appendChild(empty);
+    return;
+  }
+
+  validBookmarks.forEach(({ key, location }) => {
+    const label = bookmarkLabel(location.chapter, location.verse);
+    const row = document.createElement('div');
+    row.className = 'bookmark-row';
+
+    const link = document.createElement('button');
+    link.className = 'bookmark-link';
+    link.type = 'button';
+    const reference = document.createElement('strong');
+    reference.textContent = label.reference;
+    const chapter = document.createElement('span');
+    chapter.textContent = label.chapter;
+    link.append(reference, chapter);
+    link.addEventListener('click', () => goToSavedVerse(location.chapter, location.verse));
+
+    const remove = document.createElement('button');
+    remove.className = 'icon-btn remove-bookmark';
+    remove.type = 'button';
+    remove.setAttribute('aria-label', `Remove bookmark for ${label.reference}`);
+    remove.title = 'Remove bookmark';
+    remove.textContent = '×';
+    remove.addEventListener('click', () => {
+      state.reading.bookmarks = state.reading.bookmarks.filter(savedKey => savedKey !== key);
+      saveReadingState();
+      buildBookmarks();
+      updateBookmarkButton();
+    });
+
+    row.append(link, remove);
+    list.appendChild(row);
+  });
+}
+
 async function render() {
+  const renderToken = ++state.renderToken;
   const { chapter, verse } = state.prefs;
   const ch = state.manifest.chapters.find(c => c.number === chapter);
   const main = $('#content');
@@ -140,9 +284,11 @@ async function render() {
   try {
     chapterData = await loadChapter(chapter);
   } catch (e) {
+    if (renderToken !== state.renderToken) return;
     main.innerHTML = `<div class="empty-msg">Failed to load chapter ${chapter}.</div>`;
     return;
   }
+  if (renderToken !== state.renderToken) return;
   const v = chapterData.verses.find(x => x.verse === verse);
   if (!v) {
     main.innerHTML = '<div class="empty-msg">Verse not found.</div>';
@@ -155,7 +301,14 @@ async function render() {
 
   const verseId = document.createElement('div');
   verseId.className = 'verse-id';
-  verseId.textContent = `Verse ${v.verse_id}`;
+  const verseLabel = document.createElement('span');
+  verseLabel.textContent = `Verse ${v.verse_id}`;
+  const bookmarkButton = document.createElement('button');
+  bookmarkButton.id = 'bookmark-verse';
+  bookmarkButton.className = 'bookmark-verse';
+  bookmarkButton.type = 'button';
+  bookmarkButton.addEventListener('click', () => toggleBookmark(chapter, verse));
+  verseId.append(verseLabel, bookmarkButton);
 
   const wrap = document.createDocumentFragment();
   wrap.appendChild(heading);
@@ -200,9 +353,26 @@ async function render() {
 
   main.innerHTML = '';
   main.appendChild(wrap);
+  markLastRead(chapter, verse);
+  buildBookmarks();
+  updateBookmarkButton();
   window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
   updateNavButtons();
   updateUrl();
+}
+
+function updateBookmarkButton() {
+  const button = $('#bookmark-verse');
+  if (!button) return;
+  const { chapter, verse } = state.prefs;
+  const saved = isBookmarked(chapter, verse);
+  button.classList.toggle('saved', saved);
+  button.setAttribute('aria-pressed', String(saved));
+  button.setAttribute('aria-label', saved ? 'Remove bookmark' : 'Bookmark this verse');
+  button.title = saved ? 'Remove bookmark' : 'Bookmark this verse';
+  button.innerHTML = saved
+    ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"></path></svg>'
+    : '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"></path></svg>';
 }
 
 function updateNavButtons() {
@@ -262,6 +432,9 @@ function nav(direction) {
 }
 
 function openDrawer(id) {
+  $$('.drawer.open').forEach(drawer => {
+    if (drawer.id !== id) closeDrawer(drawer.id);
+  });
   $(`#${id}`).setAttribute('aria-hidden', 'false');
   $(`#${id}`).classList.add('open');
   $('#backdrop').classList.add('show');
@@ -272,7 +445,9 @@ function closeDrawer(id) {
   $(`#${id}`).classList.remove('open');
   if (!$$('.drawer.open').length) {
     $('#backdrop').classList.remove('show');
-    setTimeout(() => { $('#backdrop').hidden = true; }, 200);
+    setTimeout(() => {
+      if (!$$('.drawer.open').length) $('#backdrop').hidden = true;
+    }, 200);
   }
 }
 
@@ -297,6 +472,10 @@ function bindEvents() {
   $('#next-verse-2').addEventListener('click', () => nav(1));
 
   $('#open-settings').addEventListener('click', () => openDrawer('settings-panel'));
+  $('#open-bookmarks').addEventListener('click', () => {
+    buildBookmarks();
+    openDrawer('bookmarks-panel');
+  });
   $('#open-toc').addEventListener('click', () => openDrawer('toc-panel'));
   $$('.close-drawer').forEach(b => b.addEventListener('click', () => closeDrawer(b.dataset.drawer)));
   $('#backdrop').addEventListener('click', () => $$('.drawer.open').forEach(d => closeDrawer(d.id)));
@@ -335,6 +514,7 @@ function bindEvents() {
     if (e.target.matches('input, select, textarea')) return;
     if (e.key === 'ArrowLeft') nav(-1);
     else if (e.key === 'ArrowRight') nav(1);
+    else if (e.key.toLowerCase() === 'b') toggleBookmark(state.prefs.chapter, state.prefs.verse);
     else if (e.key === 'Escape') $$('.drawer.open').forEach(d => closeDrawer(d.id));
   });
 
@@ -368,6 +548,7 @@ async function init() {
   buildVerseSelect(state.prefs.chapter);
   buildSettingsLists();
   buildToc();
+  buildBookmarks();
   applyFontSize(state.prefs.font_size);
   $('#show-sanskrit').checked = state.prefs.show_sanskrit;
   $('#show-labels').checked = state.prefs.show_labels;
