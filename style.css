@@ -305,6 +305,11 @@ body {
   letter-spacing: 0.15em;
   text-transform: uppercase;
 }
+.last-read-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 .last-read-card {
   width: 100%;
   padding: 14px 16px;
@@ -319,7 +324,6 @@ body {
 .last-read-card:hover,
 .last-read-card:focus-visible { background: rgba(212, 165, 90, 0.15); }
 .last-read-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.last-read-card:disabled { color: var(--text-muted); cursor: default; }
 .last-read-card strong,
 .last-read-card span,
 .bookmark-link strong,

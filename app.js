@@ -55,10 +55,17 @@ function loadReadingState() {
     const bookmarks = Array.isArray(saved.bookmarks)
       ? [...new Set(saved.bookmarks.filter(key => parseVerseKey(key)))]
       : [];
-    const lastRead = parseVerseKey(saved.last_read);
-    return { bookmarks, last_read: lastRead ? verseKey(lastRead.chapter, lastRead.verse) : null };
+    const savedLastReads = Array.isArray(saved.last_reads)
+      ? saved.last_reads
+      : [saved.last_read];
+    const lastReads = [...new Set(savedLastReads
+      .map(key => parseVerseKey(key))
+      .filter(Boolean)
+      .map(location => verseKey(location.chapter, location.verse)))]
+      .slice(0, 3);
+    return { bookmarks, last_reads: lastReads };
   } catch (e) {
-    return { bookmarks: [], last_read: null };
+    return { bookmarks: [], last_reads: [] };
   }
 }
 
@@ -75,8 +82,11 @@ function isValidVerse(chapter, verse) {
 
 function markLastRead(chapter, verse) {
   const key = verseKey(chapter, verse);
-  if (state.reading.last_read === key) return;
-  state.reading.last_read = key;
+  if (state.reading.last_reads[0] === key) return;
+  state.reading.last_reads = [
+    key,
+    ...state.reading.last_reads.filter(savedKey => savedKey !== key),
+  ].slice(0, 3);
   saveReadingState();
 }
 
@@ -209,22 +219,32 @@ function buildBookmarks() {
   count.textContent = state.reading.bookmarks.length;
   count.hidden = state.reading.bookmarks.length === 0;
 
-  const lastReadButton = $('#last-read-link');
-  const lastRead = parseVerseKey(state.reading.last_read);
-  if (lastRead && isValidVerse(lastRead.chapter, lastRead.verse)) {
-    const label = bookmarkLabel(lastRead.chapter, lastRead.verse);
-    lastReadButton.disabled = false;
-    lastReadButton.replaceChildren();
-    const reference = document.createElement('strong');
-    reference.textContent = `Continue · ${label.reference}`;
-    const chapter = document.createElement('span');
-    chapter.textContent = label.chapter;
-    lastReadButton.append(reference, chapter);
-    lastReadButton.onclick = () => goToSavedVerse(lastRead.chapter, lastRead.verse);
+  const lastReadList = $('#last-read-list');
+  lastReadList.innerHTML = '';
+  const lastReads = state.reading.last_reads
+    .map(key => parseVerseKey(key))
+    .filter(location => location && isValidVerse(location.chapter, location.verse));
+
+  if (!lastReads.length) {
+    const empty = document.createElement('p');
+    empty.className = 'bookmark-empty';
+    empty.textContent = 'Start reading to save your place.';
+    lastReadList.appendChild(empty);
   } else {
-    lastReadButton.disabled = true;
-    lastReadButton.textContent = 'Start reading to save your place';
-    lastReadButton.onclick = null;
+    lastReads.forEach((location, index) => {
+      const label = bookmarkLabel(location.chapter, location.verse);
+      const button = document.createElement('button');
+      button.className = 'last-read-card';
+      button.type = 'button';
+      button.setAttribute('aria-label', `${index === 0 ? 'Continue at' : 'Go to'} ${label.reference}`);
+      const reference = document.createElement('strong');
+      reference.textContent = `${index === 0 ? 'Continue · ' : ''}${label.reference}`;
+      const chapter = document.createElement('span');
+      chapter.textContent = label.chapter;
+      button.append(reference, chapter);
+      button.addEventListener('click', () => goToSavedVerse(location.chapter, location.verse));
+      lastReadList.appendChild(button);
+    });
   }
 
   const list = $('#bookmarks-list');
